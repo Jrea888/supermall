@@ -1,14 +1,14 @@
-import axios from 'axios'
+import axios from "axios";
 
-export function request(config){ 
-    // 1.创建对象
-    const instance = axios.create({
-        baseURL:'http://152.136.185.210:8000/api/w6',
-        timeout:5000
-    });
+export function request(config) {
+  // 1.创建对象
+  const instance = axios.create({
+    baseURL: "http://123.207.32.32:7888/api/hy66",
+    timeout: 10000,
+  });
 
-    // 2.axios 拦截器  拦截请求  
-    instance.interceptors.request.use(config => { 
+    // 2.axios 拦截器  拦截请求
+    instance.interceptors.request.use(config => {
         // 1.config 里面的信息不符合服务器的要求
 
         // 2.发送网络请求时，希望界面显示一个图片
@@ -19,7 +19,7 @@ export function request(config){
         console.error(error,"请求错误信息！");
     });
     // 拦截响应
-    instance.interceptors.response.use(res => { 
+    instance.interceptors.response.use(res => {
         return res.data
     },error => {
         console.error(error,"请求错误信息！");
@@ -60,9 +60,7 @@ export function request(config){
 //     });
 // }
 
-
-
-/* 
+/*
 export function request(config,success,failure){
     // 1.创建对象
     const instance = axios.create({
