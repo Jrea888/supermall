@@ -1,8 +1,8 @@
-<template> 
-    <div> 
+<template>
+    <div>
       <nav-tab class="home_nav"><div slot="center">个人商城</div></nav-tab>
 
-      <div class="proTop"> 
+      <div class="proTop">
         <div class="one">
             <img src="../../assets/image/profile/me.jpg" alt="">
         </div>
@@ -10,7 +10,7 @@
           <p class="login">
             <a href="#">登录/注册</a>
           </p>
-          <div class="phone"> 
+          <div class="phone">
             <span>暂无绑定手机号</span>
           </div>
         </div>
@@ -30,11 +30,11 @@
             <span>2020</span>分
             <div>我的积分</div>
         </div>
-      </div> 
+      </div>
 
       <div class="mui-card">
 				<ul class="mui-table-view smallImg">
-					<li class="mui-table-view-cell"> 
+					<li class="mui-table-view-cell">
             <span class="mui-icon icon-wodexiaoxi"></span>
 						<a class="mui-navigate-right">我的消息</a>
 					</li>
@@ -53,7 +53,7 @@
 					<li class="mui-table-view-cell">
             <span class="mui-icon icon-download"></span>
 						<a class="mui-navigate-right">下载购物APP</a>
-					</li> 
+					</li>
 				</ul>
 			</div>
 
@@ -70,10 +70,10 @@ import NavTab from '../../components/common/navbar/NavTab'
   }
 </script>
 
-<style scoped> 
-@import '../../assets/vendor/mui/dist/css/mui.css'; 
-.smallImg li span { 
-  width: 30px; 
+<style scoped>
+@import '../../assets/vendor/mui/dist/css/mui.css';
+.smallImg li span {
+  width: 30px;
   vertical-align: middle;
   margin-right: 10px;
 }
@@ -85,16 +85,16 @@ import NavTab from '../../components/common/navbar/NavTab'
   background-color: var(--color-tint);
   color: #fff;
 }
-.proTop{ 
+.proTop{
   display: flex;
   background-color: #ff8ea3;
-  height: 80px; 
+  height: 80px;
 }
 .one{
-  flex: 1;    
+  flex: 1;
   padding: 8px 0 0 10px;
 }
-.one img{ 
+.one img{
   width: 100%;
   height: 65px;
   border-radius: 50%;
@@ -108,7 +108,7 @@ import NavTab from '../../components/common/navbar/NavTab'
   text-align: right;
   position: relative;
 }
-.mui-navigate-right:after, .mui-push-right:after { 
+.mui-navigate-right:after, .mui-push-right:after {
   color: white;
 }
 .login {
@@ -122,7 +122,7 @@ import NavTab from '../../components/common/navbar/NavTab'
 }
 
 .typeNum {
-  height: 80px; 
+  height: 80px;
 }
 .typeNum div:nth-child(2){
   border-left: 1px solid #eee;
@@ -131,14 +131,14 @@ import NavTab from '../../components/common/navbar/NavTab'
 .flexCenter {
   float: left;
   height: 100%;
-  width: 33.33333%; 
-  text-align: center; 
+  width: 33.33333%;
+  text-align: center;
   padding-top: 20px;
 }
-.flexCenter span{ 
+.flexCenter span{
   font-size: 24px;
   font-weight: 700;
   color: #ff5f3e;
-} 
+}
 
 </style>

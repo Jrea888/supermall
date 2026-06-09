@@ -24,7 +24,7 @@ export function request(config){
     },error => {
         console.error(error,"请求错误信息！");
     });
-    // 3.发送真正的网络请求 返回 Axiospromise
+    // 3.发送真正的网络请求 返回 Axios promise
     return instance(config);
 }
 
