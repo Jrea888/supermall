@@ -10,19 +10,24 @@ export default {
     data(){
         return {
             message:"",
-            isShow:false
+            isShow:false,
+            timer:null
         }
     },
     methods:{
-        show(message,duration){
-            // 取默认值
-            // duration = duration || 2000
+        // duration 给 2000ms 的兜底（原来这行被注释掉了，不传就立刻消失）
+        show(message,duration = 2000){
             this.isShow = true;
             this.message = message;
 
-            setTimeout(() => {
+            // 连续调用时先清掉上一个定时器，避免前一个提前把新的 toast 关掉
+            if (this.timer) {
+                window.clearTimeout(this.timer);
+            }
+            this.timer = window.setTimeout(() => {
                 this.isShow = false;
                 this.message = '';
+                this.timer = null;
             },duration);
         }
     }

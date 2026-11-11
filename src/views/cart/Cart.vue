@@ -23,19 +23,13 @@ export default {
     NavTab
   },
   computed: {
-    // 两种语法
-    // ...mapGetters(['cartLength','cartList'])
     ...mapGetters({
       length: "cartLength",
       list: "cartList"
     })
-  },
-  activated(){ 
-    // 获取 localStorage中的数据
-    let goodsList = window.localStorage.getItem('cartGoods');
-    // console.log(goodsList,"localStrage")
-    // console.log(JSON.parse(goodsList),"localStrage")
   }
+  // 购物车持久化已在 store/index.js 里统一处理（subscribe 写回 localStorage），
+  // 原来这里的 activated 只是读了一下 localStorage 又没用，属于死代码
 };
 </script>
 

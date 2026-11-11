@@ -1,18 +1,16 @@
 import BackTop from 'components/content/backTop/BackTop';
 import {
-  BACKTOP_DISTANCE
+  BACKTOP_DISTANCE,
+  NEW,
+  POP,
+  SELL
 } from "common/const";
 import {
   debounce
 } from 'common/utils'
 
-import {
-  NEW,
-  POP,
-  SELL
-} from "common/const";
 /**
- * 返回顶部 
+ * 返回顶部
  */
 export const backTopMinix = {
   components: {
@@ -34,13 +32,18 @@ export const backTopMinix = {
     }
   }
 }
+
 /**
- * 图片监听
+ * 图片加载完成后刷新 scroll 高度
+ *
+ * 两个坑在这里一起修掉了：
+ * 1. 原来 `debounce(this.$refs.scroll.refresh, 200)` 直接把组件方法当函数传出去，
+ *    调用时 this 指向的是页面实例而不是 Scroll 组件，`this.scroll` 取不到 → refresh 静默失效；
+ *    改成箭头函数包一层，明确从 $refs 上取。
+ * 2. keep-alive 组件 mounted 只执行一次，原来在这里 $on、在页面 deactivated 里 $off，
+ *    切走再回来监听就永远丢了。现在把注册/注销抽成方法，并在 activated 里重新注册。
  */
 export const itemListenerMixin = {
-  components: {
-
-  },
   data() {
     return {
       itemImageListener: null,
@@ -48,15 +51,33 @@ export const itemListenerMixin = {
     }
   },
   mounted() {
-    // 防抖处理
-    this.newRefresh = debounce(this.$refs.scroll.refresh, 200);
+    this.newRefresh = debounce(() => {
+      const scroll = this.$refs.scroll;
+      scroll && scroll.refresh();
+    }, 200);
     this.itemImageListener = () => {
-      this.newRefresh()
-    }
-    this.$bus.$on('itemImageLoad', this.itemImageListener)
+      this.newRefresh();
+    };
+    this.registerItemImageListener();
+  },
+  activated() {
+    // 被 keep-alive 重新激活时补注册
+    this.registerItemImageListener();
+  },
+  deactivated() {
+    this.unregisterItemImageListener();
   },
   methods: {
-
+    registerItemImageListener() {
+      if (!this.itemImageListener) return;
+      // 先 off 再 on，保证重复调用不会叠加监听
+      this.$bus.$off('itemImageLoad', this.itemImageListener);
+      this.$bus.$on('itemImageLoad', this.itemImageListener);
+    },
+    unregisterItemImageListener() {
+      if (!this.itemImageListener) return;
+      this.$bus.$off('itemImageLoad', this.itemImageListener);
+    }
   }
 }
 
@@ -64,7 +85,7 @@ export const itemListenerMixin = {
 export const TabCeiling = {
   data() {
     return {
-      // 定义数据存储格式 
+      // 定义数据存储格式
       goods: {
         pop: {
           page: 0,
@@ -80,6 +101,8 @@ export const TabCeiling = {
         }
       },
       indexCurrent: POP,
+      // 当前选中的 tab 索引，作为唯一数据源，通过 props 下发给两个 TabControl
+      tabControlIndex: 0,
       tabOffsetTop: 0,
       isTabFixed: false,
     }
@@ -87,6 +110,9 @@ export const TabCeiling = {
   methods: {
     // 自定义事件 Tab数据切换
     tabNavControl(index) {
+      // 原来是直接改子组件 data（this.$refs.tabControl1.tabControlIndex = index），
+      // 属于绕过 props 的隐式同步，现在改成父级持有状态、子组件只认 props
+      this.tabControlIndex = index;
       switch (index) {
         case 0:
           this.indexCurrent = POP;
@@ -98,9 +124,6 @@ export const TabCeiling = {
           this.indexCurrent = SELL;
           break;
       }
-      // 当前tab切换实现同步
-      this.$refs.tabControl1.tabControlIndex = index;
-      this.$refs.tabControl2.tabControlIndex = index;
     },
     // 返回距离图表 是否 显示
     contentScroll(position) {

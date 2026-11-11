@@ -42,7 +42,6 @@ import {
 import { debounce } from "common/utils";
 import { BACKTOP_DISTANCE, REDUCE } from "common/const";
 import { backTopMinix,itemListenerMixin} from "common/mixin";
-import { mapActions } from "vuex";
 
 export default {
   name: "Detail",
@@ -84,7 +83,6 @@ export default {
     this.iid = this.$route.params.iid;
     // 2.请求数据
     getDetailInfo(this.iid).then(res => {
-      console.log(res)
       const data = res.result;
       // 1.获取轮播数据
       this.topImages = data.itemInfo.topImages;
@@ -123,13 +121,11 @@ export default {
       this.recommendList = res.data.list;
     });
   },
-  mounted(){ },
   destroyed(){
-    // 取消事件
-    this.$bus.$off('itemImageLoad',this.itemImageListener)
+    // 取消事件总线监听（方法由 itemListenerMixin 提供）
+    this.unregisterItemImageListener()
   },
   methods: {
-    ...mapActions(["addCart"]),
     // 详情图片加载完成 回调
     imageLoad() {
       // 滚动图片刷新的目的是为了让图片全部加载 得到图片的高度
@@ -160,7 +156,6 @@ export default {
     },
     // 添加到购物车
     addToCart() { 
-      console.log(this.goods)
       // 1.获取购物车所需要的显示信息
       const product = {};
       product.image = this.topImages[0];
@@ -168,19 +163,12 @@ export default {
       product.desc = this.goods.desc;
       product.price = this.goods.realPrice;
       product.iid = this.iid; 
-      /**
-       * 2.将商品添加到购物车里
-       * 3.添加成功后，弹出框提示
-       */
-      // 方法1：
+      // 2.将商品添加到购物车里
+      // 3.添加成功后，弹出框提示
       this.$store.dispatch("addCart", product).then(res => {
         // 弹出框 Toast
         this.$toast.show(res, 2000);
       });
-      // 方法2：(...mapActions)
-      // this.addCart(product).then(res => {
-      //     console.log(res);
-      // });
     }
   }
 };

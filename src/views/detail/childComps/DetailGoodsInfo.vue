@@ -1,14 +1,15 @@
 <template>
-  <div v-if="Object.keys(detailInfo).length !== 0" class="goods-info">
+  <div v-if="imageList.length" class="goods-info">
     <div class="info-desc clear-fix">
       <div class="start">
       </div>
       <div class="desc">{{detailInfo.desc}}</div>
       <div class="end"></div>
     </div>
-    <div class="info-key">{{detailInfo.detailImage[0].key}}</div>
+    <div class="info-key">{{detailImage.key}}</div>
     <div class="info-list">
-      <img v-for="(item, index) in detailInfo.detailImage[0].list"
+      <img v-for="(item, index) in imageList"
+          :key="index"
           :src="item" 
           @load="imageLoad">
     </div>
@@ -29,6 +30,17 @@
         imageLength:0
       }
     },
+    computed:{
+      // 原来直接取 detailInfo.detailImage[0].key / .list，
+      // 只要接口少返回一个字段就会在渲染期抛错；这里统一兜底
+      detailImage(){
+        const list = this.detailInfo && this.detailInfo.detailImage;
+        return (Array.isArray(list) && list[0]) || null;
+      },
+      imageList(){
+        return (this.detailImage && this.detailImage.list) || [];
+      }
+    },
     methods:{
       imageLoad(){
         // 计数目的是为了 使图片加载完
@@ -38,9 +50,9 @@
       }
     },
     watch:{
-      // 监听变量
-      detailInfo(){
-        this.imageLength = this.detailInfo.detailImage[0].list.length;
+      imageList(){
+        this.counter = 0;
+        this.imageLength = this.imageList.length;
       }
     }
 	}

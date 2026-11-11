@@ -1,10 +1,8 @@
 <template>
     <div id="hy-swiper">
-      <div class="swiper" @touchstart="touchStart" @touchmove="touchMove" @touchend="touchEnd">
+      <div class="swiper" ref="swiper" @touchstart="touchStart" @touchmove="touchMove" @touchend="touchEnd">
         <slot></slot>
       </div>
-      <slot name="indicator">
-      </slot>
       <div class="indicator">
         <slot name="indicator" v-if="showIndicator && slideCount>1">
           <div v-for="(item, index) in slideCount" class="indi-item" :class="{active: index === currentIndex-1}" :key="index"></div>
@@ -41,29 +39,41 @@
         swiperStyle: {}, // swiper样式
         currentIndex: 1, // 当前的index
         scrolling: false, // 是否正在滚动
+        initTimer: null, // 初始化延时器
       }
     },
     mounted: function () {
       // 1.操作DOM, 在前后添加Slide
-      setTimeout(() => {
+      // 数据是父组件异步请求回来的，这里延时等真实 slide 渲染完成再初始化
+      this.initTimer = window.setTimeout(() => {
         this.handleDom();
 
         // 2.开启定时器
         this.startTimer();
       }, 3000)
     },
+    beforeDestroy: function () {
+      // 组件销毁时把两个定时器都清掉，避免内存泄漏和销毁后继续滚动
+      window.clearTimeout(this.initTimer);
+      this.stopTimer();
+    },
     methods: {
 		  /**
        * 定时器操作
        */
       startTimer: function () {
+        // 先清一次，避免重复启动导致多个 interval 叠加
+        this.stopTimer();
 		    this.playTimer = window.setInterval(() => {
 		      this.currentIndex++;
 		      this.scrollContent(-this.currentIndex * this.totalWidth);
         }, this.interval)
       },
       stopTimer: function () {
-        window.clearInterval(this.playTimer);
+        if (this.playTimer) {
+          window.clearInterval(this.playTimer);
+          this.playTimer = null;
+        }
       },
 
       /**
@@ -109,16 +119,18 @@
        */
       setTransform: function (position) {
         this.swiperStyle.transform = `translate3d(${position}px, 0, 0)`;
-        this.swiperStyle['-webkit-transform'] = `translate3d(${position}px), 0, 0`;
-        this.swiperStyle['-ms-transform'] = `translate3d(${position}px), 0, 0`;
+        // 前缀版本原来多写了一对括号（translate3d(x px), 0, 0），实际是无效声明
+        this.swiperStyle['-webkit-transform'] = `translate3d(${position}px, 0, 0)`;
+        this.swiperStyle['-ms-transform'] = `translate3d(${position}px, 0, 0)`;
       },
 
       /**
        * 操作DOM, 在DOM前后添加Slide
        */
 		  handleDom: function () {
-        // 1.获取要操作的元素
-        let swiperEl = document.querySelector('.swiper');
+        // 1.获取要操作的元素：用组件根元素查找，避免同页多个轮播时抢同一个 .swiper
+        let swiperEl = this.$refs.swiper;
+        if (!swiperEl) return;
         let slidesEls = swiperEl.getElementsByClassName('slide');
 
         // 2.保存个数
@@ -135,7 +147,9 @@
         }
 
         // 4.让swiper元素, 显示第一个(目前是显示前面添加的最后一个元素)
-        this.setTransform(-this.totalWidth);
+        if (this.totalWidth) {
+          this.setTransform(-this.totalWidth);
+        }
       },
 
       /**
@@ -143,7 +157,7 @@
        */
       touchStart: function (e) {
         // 1.如果正在滚动, 不可以拖动
-        if (this.scrolling) return;
+        if (this.scrolling || !this.totalWidth) return;
 
         // 2.停止定时器
         this.stopTimer();

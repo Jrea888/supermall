@@ -8,6 +8,7 @@
     <tab-control
       ref="tabControl1"
       :titles="['流行','新款','精选']"
+      :current-index="tabControlIndex"
       @tabClick="tabNavControl"
       v-show="isTabFixed"
     ></tab-control>
@@ -32,8 +33,9 @@
         <tab-control
           ref="tabControl2"
           :titles="['流行','新款','精选']"
+          :current-index="tabControlIndex"
           @tabClick="tabNavControl"
-          v-show="!this.isTabFixed"
+          v-show="!isTabFixed"
         ></tab-control>
         <!-- Tab切换的数据 -->
         <goods-list :goods="showGoodList" />
@@ -56,7 +58,6 @@ import Scroll from "components/common/scroll/Scroll";
 import BackTop from "components/content/backTop/BackTop";
 // 引用方法
 import { getHomeBannerInfo, getHomeListData } from "network/home";
-import { debounce } from "common/utils";
 import { backTopMinix, itemListenerMixin, TabCeiling } from "common/mixin";
 export default {
   name: "Home",
@@ -88,9 +89,6 @@ export default {
     this.getGoodsListData("new");
     this.getGoodsListData("sell");
   },
-  mounted() {
-    this.$refs.scroll.refresh();
-  },
   computed: {
     showGoods() {
       return this.indexCurrent;
@@ -105,12 +103,9 @@ export default {
     this.$refs.scroll.refresh();
   },
   // 离开组件时记录 所滚动的 saveY 值
+  // 注意：$bus 监听的注销已由 itemListenerMixin 的 deactivated 统一处理
   deactivated() {
-    // 1.保存Y
     this.saveY = this.$refs.scroll.getScrollY();
-    console.log(this.saveY);
-    // 2.取消全局事件
-    this.$bus.$off("itemImageLoad", this.itemImageListener);
   },
   methods: {
     // 上拉加载更多
@@ -148,14 +143,6 @@ export default {
 .home_nav {
   background-color: var(--color-tint);
   color: #fff;
-
-  /* 在使用原生浏览器滚动时，为了不让导航集合网页一起滚动所设置的样式
-    position:fixed;
-    left:0;
-    top:0
-    right:0
-    z-index:9
-   */
 }
 .wrapper {
   height: calc(100% - 97px);
@@ -164,11 +151,4 @@ export default {
   height: 100%;
   overflow: hidden;
 }
-
-/* position: absolute;
-  left: 0;
-  right:0;
-  top: 45px;
-  bottom: 45px;
-  overflow: hidden; */
 </style>

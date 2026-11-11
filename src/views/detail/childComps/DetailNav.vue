@@ -1,6 +1,6 @@
 <template>
   <div class="title">
-    <nav-bar>
+    <nav-tab>
       <div slot="left" @click="imageReturn">
         <img src="~assets/image/common/back.svg" alt />
       </div>
@@ -8,16 +8,17 @@
         <div
           class="title_content"
           v-for="(item,index) in titles"
+          :key="item"
           :class="{active: index === navCurrentIndex}"
           @click="changeActive(index)"
         >{{item}}</div>
       </div>
-    </nav-bar>
+    </nav-tab>
   </div>
 </template>
 
 <script>
-import NavBar from "components/common/navbar/NavTab";
+import NavTab from "components/common/navbar/NavTab";
 export default {
   name: "DetailNav",
   data() {
@@ -26,11 +27,8 @@ export default {
       navCurrentIndex: 0
     };
   },
-  created() {
-    this.iid = this.$route.params.iid;
-  },
   components: {
-    NavBar
+    NavTab
   },
   methods: {
     changeActive(index) {

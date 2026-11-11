@@ -1,5 +1,6 @@
 import axios from "axios";
 
+// 统一的请求封装：返回一个 Promise（axios 实例），响应拦截器里直接剥掉外层
 export function request(config) {
   // 1.创建对象
   const instance = axios.create({
@@ -7,70 +8,23 @@ export function request(config) {
     timeout: 10000,
   });
 
-    // 2.axios 拦截器  拦截请求
-    instance.interceptors.request.use(config => {
-        // 1.config 里面的信息不符合服务器的要求
+  // 2.请求拦截器
+  instance.interceptors.request.use(config => {
+    // 可在此处：改写 config、显示 loading、携带 token
+    return config;
+  }, error => {
+    console.error("请求错误信息！", error);
+    return Promise.reject(error);
+  });
 
-        // 2.发送网络请求时，希望界面显示一个图片
+  // 3.响应拦截器：业务层拿到的是 res.data
+  instance.interceptors.response.use(res => {
+    return res.data
+  }, error => {
+    console.error("响应错误信息！", error);
+    return Promise.reject(error);
+  });
 
-        // 3.网络请求 登录token必须携带一些特殊的信息
-        return config;
-    },error => {
-        console.error(error,"请求错误信息！");
-    });
-    // 拦截响应
-    instance.interceptors.response.use(res => {
-        return res.data
-    },error => {
-        console.error(error,"请求错误信息！");
-    });
-    // 3.发送真正的网络请求 返回 Axios promise
-    return instance(config);
+  // 4.发送真正的网络请求
+  return instance(config);
 }
-
-// export function request(config){
-//     return new Promise((resolve,reject) => {
-//         // 1.创建对象
-//         const instance = axios.create({
-//             baseURL:'http://123.207.32.32:8000',
-//             timeout:5000
-//         });
-//         // 发送真正的网络请求
-//         instance(config)
-//         .then(res => {
-//             resolve(res);
-//         }).catch(error => {
-//             reject(error);
-//         });
-//     });
-// }
-
-// export function request(config){
-//     // 1.创建对象
-//     const instance = axios.create({
-//         baseURL:'http://123.207.32.32:8000',
-//         timeout:5000
-//     });
-//     // 发送真正的网络请求
-//     instance(config.baseConfig)
-//     .then(res => {
-//         config.success(res);
-//     }).catch(error => {
-//         config.failure(error);
-//     });
-// }
-
-/*
-export function request(config,success,failure){
-    // 1.创建对象
-    const instance = axios.create({
-        baseURL:'http://123.207.32.32:8000',
-        timeout:5000
-    });
-    // 发送真正的网络请求
-    instance(config).then(res => {
-        success(res);
-    }).catch(error => {
-        failure(error);
-    });
-} */

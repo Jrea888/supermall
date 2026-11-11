@@ -12,9 +12,9 @@
       <div class="info-bottom">
         <div class="item-price left">¥{{itemInfo.price}}</div>
         <div class="item-count right">
-          <button :disabled="isShowDisabled" @click.stop="decrement(itemInfo)">-</button>
+          <button :disabled="isMinusDisabled" @click.stop="decrement">-</button>
           {{itemInfo.count}}
-          <button @click.stop="increment(itemInfo)">+</button>
+          <button @click.stop="increment">+</button>
         </div>
       </div>
     </div>
@@ -37,28 +37,26 @@ export default {
       }
     }
   },
-  data(){
-    return {
-      isShowDisabled:false
+  computed: {
+    // 数量为 1 时禁用「-」。
+    // 原来用一个本地 isShowDisabled 记录，只在点击时更新、初值还是 false，和真实数量对不上
+    isMinusDisabled() {
+      return (this.itemInfo.count || 0) <= 1;
     }
   },
   methods: {
+    // 勾选状态交给 store 改，避免直接修改父级传进来的 prop 对象
     isCheckedState() {
-      this.itemInfo.checked = !this.itemInfo.checked;
+      this.$store.dispatch("toggleChecked", this.itemInfo);
     },
     // 增加
-    increment(params){ 
-      this.$store.dispatch('increment',params);
-      if(params.count > 0){
-        return this.isShowDisabled = false;
-      }
+    increment() {
+      this.$store.dispatch("increment", this.itemInfo);
     },
-    // 减少
-    decrement(params){
-      this.$store.dispatch('decrement',params);
-      if(params.count <= 0){
-        return this.isShowDisabled = true;
-      }
+    // 减少（下界由 store 的 SUB_COUNTER 兜住）
+    decrement() {
+      if (this.isMinusDisabled) return;
+      this.$store.dispatch("decrement", this.itemInfo);
     }
   }
 };
@@ -89,7 +87,6 @@ export default {
 
 .item-img {
   padding: 5px;
-  /*border: 1px solid #ccc;*/
 }
 
 .item-img img {
@@ -128,5 +125,8 @@ export default {
 .right button {
   width: 25px;
 }
- 
+
+.item-count button:disabled {
+  color: #bbb;
+}
 </style>

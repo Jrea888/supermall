@@ -16,6 +16,7 @@
           <tab-control
             ref="tabControl1"
             :titles="['综合','销量','新品']"
+            :current-index="tabControlIndex"
             @tabClick="tabNavControl"
             v-show="isTabFixed"
           ></tab-control>
@@ -25,7 +26,8 @@
               ref="tabControl2"
               @tabClick="tabNavControl"
               :titles="['综合','销量','新品']"
-              v-show="!this.isTabFixed"
+              :current-index="tabControlIndex"
+              v-show="!isTabFixed"
             ></tab-control>
             <goods-list :goods="showGoodList" />
           </scroll>
@@ -48,9 +50,8 @@ import ListLeft from "./childComps/ListLeft";
 import ShopList from "./childComps/ShopList";
 
 import { getCateLeft, getCateListData } from "network/category";
-import { getHomeBannerInfo, getHomeListData } from "network/home";
+import { getHomeListData } from "network/home";
 import { backTopMinix, itemListenerMixin, TabCeiling } from "common/mixin";
-import { NEW, POP, SELL } from "common/const";
 
 export default {
   name: "Category",
@@ -58,15 +59,7 @@ export default {
     return {
       scroll: null,
       cateLeft: [],
-      cateShop: [],
-      goods: {
-        pop: { page: 0, list: [] },
-        new: { page: 0, list: [] },
-        sell: { page: 0, list: [] }
-      },
-      indexCurrent: "pop",
-      isTabFixed: false,
-      tabOffsetTop: 0
+      cateShop: []
     };
   },
   mixins: [backTopMinix, itemListenerMixin, TabCeiling],
@@ -108,8 +101,6 @@ export default {
       getHomeListData(type, page).then(res => {
         this.goods[type].list.push(...res.data.list);
         this.goods[type].page += 1;
-        // 完成上拉加载更多 必须调用此方法 才可以继续下一步下拉加载
-        // this.$refs.scroll.finishPullUp();
       });
     },
     getLeftData() {

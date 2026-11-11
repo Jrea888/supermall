@@ -1,7 +1,9 @@
 import {
   ADD_COUNTER,
   ADD_TO_CART,
-  SUB_COUNTER
+  SUB_COUNTER,
+  CHANGE_CHECKED,
+  CHECK_ALL
 } from './mutations-types'
 
 export default {
@@ -20,11 +22,19 @@ export default {
     });
   },
   // 货物增加
-  increment(context,payload){
-    context.commit(ADD_COUNTER,payload)
+  increment(context, payload) {
+    context.commit(ADD_COUNTER, payload)
   },
   // 货物减少
-  decrement(context,payload){
-    context.commit(SUB_COUNTER,payload)
+  decrement(context, payload) {
+    context.commit(SUB_COUNTER, payload)
+  },
+  // 切换单项勾选
+  toggleChecked(context, payload) {
+    context.commit(CHANGE_CHECKED, payload)
+  },
+  // 全选 / 全不选
+  checkAll(context, checked) {
+    context.commit(CHECK_ALL, checked)
   }
 }

@@ -35,14 +35,11 @@ export default {
   },
   methods: {
     imageLoad() {
-      // 发射出一个事件总线
-      if (this.$route.path.indexOf("/home")) {
-        this.$bus.$emit("itemImageLoad");
-      } else if (this.$route.path.indexOf("/detail")) {
-        this.$bus.$emit("itemImageLoad");
-      } else if (this.$route.path.indexOf("/category")) {
-        this.$bus.$emit("itemImageLoad");
-      }
+      // 图片加载完通知页面去刷新 better-scroll 的高度。
+      // 原来这里用 this.$route.path.indexOf("/home") 做判断：
+      // indexOf 命中返回 0（假值）、未命中返回 -1（真值），逻辑是反的，
+      // 只是靠 -1 为真碰巧三个分支都能走到。这里直接统一发事件，由使用方决定是否响应。
+      this.$bus.$emit("itemImageLoad");
     },
     itContentPage() {
       // 跳转 动态传ID push 到路由中的某一个路径

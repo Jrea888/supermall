@@ -1,6 +1,6 @@
 <template>
     <swiper class="detial-swiper">
-        <swiper-item v-for="(item) in topImageInfo">
+        <swiper-item v-for="(item, index) in topImageInfo" :key="index">
             <img :src="item" alt="">
         </swiper-item>
     </swiper>

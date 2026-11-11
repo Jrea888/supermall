@@ -3,7 +3,8 @@
     <div
       class="tab-control-item"
       v-for="(item,index) in titles"
-      :class="{active:index === tabControlIndex}"
+      :key="item"
+      :class="{active:index === currentIndex}"
       @click="itemClick(index)">
       <span>{{item}}</span>
     </div>
@@ -12,23 +13,22 @@
 
 <script>
 export default {
-  name: "TabControl", 
+  name: "TabControl",
   props: {
     titles: {
       type: Array,
       default() {
         return [];
       }
+    },
+    // 当前选中项由父级传入，组件本身不再自己维护一份状态
+    currentIndex: {
+      type: Number,
+      default: 0
     }
-  },
-  data() {
-    return {
-      tabControlIndex: 0
-    };
   },
   methods: {
     itemClick(index) {
-      this.tabControlIndex = index;
       this.$emit("tabClick", index);
     }
   }

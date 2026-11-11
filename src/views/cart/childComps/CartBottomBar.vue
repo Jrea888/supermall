@@ -35,43 +35,21 @@ export default {
                 return item.checked
             }).length
         },
+        // 全部选中才显示勾上（有一个没选就是 false）
         isSelected(){
             if(this.cartList.length === 0) return false;
-            // 1.使用 filter 
-            /**
-             * 过滤没有选中的，如果有一个没有选中，全选就为false，如果全部选中，全选就为true
-             * 如果有一个没有选中，取反后为true，长度为1，对数字1取反为false，
-             * 如果没有一个选中，取反后为false，长度为0，对数字0取反为true； 
-             */ 
-            // return !this.cartList.filter(item => {
-            //     return !item.checked
-            // }).length;
-
-            // 2.使用find  
-            /**
-             * 如果查找到 有一个没有选中，返回为true（查找到了）；
-             * 如果查找 没有一个选中，返回为false （没有查找到）；
-             */ 
-            // return !this.cartList.find(item => !item.checked);
-
-            // 3.for循环
             for(let item of this.cartList){
                 if(!item.checked){
-                    // 如果有一个没有选中，返回值为false 全选为不选中状态
                     return false;
                 }
             }
             return true;
-
         }
     },
     methods:{
         AllClick(){
-            if(this.isSelected){// 全部选中
-                this.cartList.forEach(item => item.checked = false);
-            }else{
-                this.cartList.forEach(item => item.checked = true);
-            }
+            // 交给 store 统一改，避免在组件里遍历修改每一项的 checked
+            this.$store.dispatch('checkAll', !this.isSelected);
         }
     }
 }
